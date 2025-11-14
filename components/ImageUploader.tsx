@@ -2,6 +2,8 @@
 
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
+import { Upload, X, Image as ImageIcon } from 'lucide-react';
 
 interface ImageUploaderProps {
   title: string;
@@ -54,9 +56,9 @@ export default function ImageUploader({
   };
 
   return (
-    <div
+    <Card
       onClick={handleClick}
-      className="relative flex min-h-[200px] cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 p-6 text-center transition-colors duration-200 hover:border-primary"
+      className="group hover:border-primary relative cursor-pointer overflow-hidden shadow-none transition-all"
     >
       <input
         ref={fileInputRef}
@@ -67,35 +69,41 @@ export default function ImageUploader({
       />
 
       {image ? (
-        <div className="relative h-[200px] w-full">
+        <div className="bg-muted relative aspect-video w-full overflow-hidden">
           <img
             src={image}
             alt="Uploaded image"
-            className="h-full w-full rounded-lg object-contain"
+            className="h-full w-full object-cover"
           />
+          <div className="absolute inset-0 bg-black/40 opacity-0 transition-opacity group-hover:opacity-100" />
           <Button
             onClick={handleRemove}
             variant="destructive"
             size="icon"
-            className="absolute right-2 top-2 z-10 rounded-full shadow-lg"
+            className="absolute top-2 right-2 z-10 h-8 w-8 opacity-0 transition-opacity group-hover:opacity-100"
           >
-            ✕
+            <X className="h-4 w-4" />
           </Button>
+          <div className="absolute right-0 bottom-0 left-0 bg-gradient-to-t from-black/60 to-transparent p-3 opacity-0 transition-opacity group-hover:opacity-100">
+            <p className="text-xs text-white">Click to replace image</p>
+          </div>
         </div>
       ) : (
-        <div className="space-y-3">
-          <div className="text-5xl">📸</div>
-          <div>
-            <p className="font-medium text-foreground">Click to upload</p>
-            <p className="mt-1 text-xs text-muted-foreground">
-              {description}
+        <div className="flex min-h-[180px] flex-col items-center justify-center gap-3 p-6 text-center">
+          <div className="bg-muted rounded-full p-4">
+            <Upload className="text-muted-foreground h-6 w-6" />
+          </div>
+          <div className="space-y-1">
+            <p className="text-sm font-medium">
+              Click to upload or drag and drop
             </p>
-            <p className="mt-1 text-xs text-muted-foreground">
+            <p className="text-muted-foreground text-xs">{description}</p>
+            <p className="text-muted-foreground text-xs">
               PNG, JPG, JPEG, or WebP (max 10MB)
             </p>
           </div>
         </div>
       )}
-    </div>
+    </Card>
   );
 }

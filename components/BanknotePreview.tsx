@@ -282,11 +282,13 @@ export default function BanknotePreview({
       <div className="flex justify-center">
         <canvas
           ref={canvasRef}
-          className="border-border h-auto max-w-full rounded-lg border-2 shadow-xl"
+          className="border-muted-foreground/25 h-auto max-w-full rounded-lg border-2 border-dashed"
         />
       </div>
       <div className="flex justify-center">
-        <Button onClick={handleDownload}>Download Money Art</Button>
+        <Button onClick={handleDownload} className="w-full">
+          Download Money Art
+        </Button>
       </div>
     </div>
   );
