@@ -102,26 +102,32 @@ export default function BanknotePreview({
     };
 
     portrait.onload = () => {
-      console.log('Portrait loaded');
       portraitLoaded = true;
       drawBanknote();
     };
 
-    portrait.onerror = (e) => {
-      console.error('Failed to load portrait:', e);
+    portrait.onerror = () => {
+      console.warn('Portrait image failed to load, retrying...');
+      // Retry once after a short delay
+      setTimeout(() => {
+        if (portraitUrl) portrait.src = portraitUrl;
+      }, 100);
     };
 
     landscape.onload = () => {
-      console.log('Landscape loaded');
       landscapeLoaded = true;
       drawBanknote();
     };
 
-    landscape.onerror = (e) => {
-      console.error('Failed to load landscape:', e);
+    landscape.onerror = () => {
+      console.warn('Landscape image failed to load, retrying...');
+      // Retry once after a short delay
+      setTimeout(() => {
+        if (landscapeUrl) landscape.src = landscapeUrl;
+      }, 100);
     };
 
-    console.log('Loading images:', { portraitUrl, landscapeUrl });
+    // Set image sources
     portrait.src = portraitUrl;
     landscape.src = landscapeUrl;
   }, [portraitUrl, landscapeUrl, amount]);

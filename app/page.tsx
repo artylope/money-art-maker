@@ -16,6 +16,8 @@ import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
+import { Skeleton } from '@/components/ui/skeleton';
+import { Loader2 } from 'lucide-react';
 
 export default function Home() {
   const [portraitImage, setPortraitImage] = useState<string | null>(null);
@@ -37,10 +39,14 @@ export default function Home() {
     }
 
     setIsGenerating(true);
+    // Clear previous results
+    setGeneratedPortrait(null);
+    setGeneratedLandscape(null);
+
     try {
       // Dev mode: use placeholder images instead of API
       if (devMode) {
-        await new Promise((resolve) => setTimeout(resolve, 1000)); // Simulate API delay
+        await new Promise((resolve) => setTimeout(resolve, 2000)); // Simulate API delay
         setGeneratedPortrait('/portrait.png');
         setGeneratedLandscape('/mountain.png');
         setIsGenerating(false);
@@ -60,10 +66,24 @@ export default function Home() {
 
       const data = await response.json();
 
+      console.log('API Response:', data);
+
       if (data.error) {
+        console.error('API Error:', data.error);
         alert('Error: ' + data.error);
         return;
       }
+
+      if (!data.portraitUrl || !data.landscapeUrl) {
+        console.error('Missing URLs in response:', data);
+        alert('Error: No image URLs returned from API');
+        return;
+      }
+
+      console.log('Setting images:', {
+        portrait: data.portraitUrl,
+        landscape: data.landscapeUrl,
+      });
 
       setGeneratedPortrait(data.portraitUrl);
       setGeneratedLandscape(data.landscapeUrl);
@@ -174,14 +194,39 @@ export default function Home() {
 
           {/* Right Column - Output */}
           <div className="flex min-h-[600px] w-3/5 items-center justify-center">
-            {generatedPortrait && generatedLandscape ? (
+            {isGenerating ? (
+              <div className="w-full space-y-6">
+                <div className="flex flex-col items-center gap-4 rounded-lg border-2 border-dashed border-muted-foreground/25 p-12">
+                  <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                  <div className="space-y-2 text-center">
+                    <h3 className="text-xl font-semibold">
+                      Creating Your Money Art
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      Our AI is analyzing your images and applying the
+                      Guilloché engraving style...
+                    </p>
+                  </div>
+                  <div className="w-full max-w-md space-y-3">
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-3/4" />
+                    <Skeleton className="h-4 w-5/6" />
+                  </div>
+                </div>
+                <div className="space-y-2 text-center text-xs text-muted-foreground">
+                  <p>✓ Analyzing portrait composition</p>
+                  <p>✓ Converting to parametric curves</p>
+                  <p>⏳ Applying security patterns...</p>
+                </div>
+              </div>
+            ) : generatedPortrait && generatedLandscape ? (
               <BanknotePreview
                 portraitUrl={generatedPortrait}
                 landscapeUrl={generatedLandscape}
                 amount={amount}
               />
             ) : (
-              <div className="border-muted-foreground/25 flex flex-col items-center justify-center rounded-lg border-2 border-dashed p-12 text-center">
+              <div className="flex flex-col items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 p-12 text-center">
                 <div className="mb-4 text-6xl">🎨</div>
                 <h3 className="mb-2 text-xl font-semibold">
                   Your Money Art Will Appear Here

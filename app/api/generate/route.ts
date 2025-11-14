@@ -12,7 +12,7 @@ const PORTRAIT_PROMPT = `Banknote engraving style portrait: Face rendered in smo
 const LANDSCAPE_PROMPT = `Banknote engraving style landscape/architecture: All surfaces rendered in parametric guilloché curves (mathematical, smooth lines). Shading via line density and curvature. Geometric security pattern background. Colors: ink #0A4C5A, paper #F9F2E2. Modern technical engraving, banknote-grade precision.`;
 
 // Helper function to convert base64 to description using GPT-4 Vision
-async function analyzeImage(base64Image: string): Promise<string> {
+async function analyzeImage(base64Image: string, isPortrait: boolean): Promise<string> {
   const response = await openai.chat.completions.create({
     model: 'gpt-4o',
     messages: [
@@ -21,7 +21,9 @@ async function analyzeImage(base64Image: string): Promise<string> {
         content: [
           {
             type: 'text',
-            text: 'Describe this image in detail for the purpose of recreating it as an engraving. Focus on the subject, composition, facial features (if portrait), architecture/landscape elements, lighting, and overall mood. Be specific and descriptive.',
+            text: isPortrait
+              ? 'Describe the general artistic elements of this portrait for creating an artistic engraving: pose, expression, clothing style, lighting direction, and composition. Do NOT identify or describe specific facial features that could identify a person. Focus on artistic and stylistic elements only.'
+              : 'Describe this landscape/architectural scene in detail for creating an artistic engraving: composition, structures, natural elements, lighting, perspective, and overall mood. Be specific about the scene elements.',
           },
           {
             type: 'image_url',
@@ -32,10 +34,10 @@ async function analyzeImage(base64Image: string): Promise<string> {
         ],
       },
     ],
-    max_tokens: 500,
+    max_tokens: 300,
   });
 
-  return response.choices[0]?.message?.content || 'A detailed image';
+  return response.choices[0]?.message?.content || 'A detailed scene';
 }
 
 export async function POST(request: Request) {
@@ -58,8 +60,8 @@ export async function POST(request: Request) {
 
     // Analyze the uploaded images to get descriptions
     const [portraitDescription, landscapeDescription] = await Promise.all([
-      analyzeImage(portraitImage),
-      analyzeImage(landscapeImage),
+      analyzeImage(portraitImage, true),
+      analyzeImage(landscapeImage, false),
     ]);
 
     // Generate portrait with guilloché style based on description
@@ -67,9 +69,9 @@ export async function POST(request: Request) {
       model: 'dall-e-3',
       prompt: `${PORTRAIT_PROMPT}
 
-Subject: ${portraitDescription}
+Create an artistic interpretation with these stylistic elements: ${portraitDescription}
 
-Maintain likeness and key features from the description.`,
+This is an original artistic creation based on user-provided reference material.`,
       n: 1,
       size: '1024x1024',
       quality: 'hd',
@@ -80,17 +82,32 @@ Maintain likeness and key features from the description.`,
       model: 'dall-e-3',
       prompt: `${LANDSCAPE_PROMPT}
 
-Subject: ${landscapeDescription}
+Create an artistic interpretation with these elements: ${landscapeDescription}
 
-Maintain composition and key features from the description.`,
+This is an original artistic creation based on user-provided reference material.`,
       n: 1,
       size: '1024x1024',
       quality: 'hd',
     });
 
+    const portraitUrl = portraitResponse.data[0]?.url;
+    const landscapeUrl = landscapeResponse.data[0]?.url;
+
+    if (!portraitUrl || !landscapeUrl) {
+      return NextResponse.json(
+        { error: 'Failed to generate image URLs' },
+        { status: 500 }
+      );
+    }
+
+    // Proxy the URLs to avoid CORS issues
+    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
+    const proxiedPortraitUrl = `${baseUrl}/api/proxy-image?url=${encodeURIComponent(portraitUrl)}`;
+    const proxiedLandscapeUrl = `${baseUrl}/api/proxy-image?url=${encodeURIComponent(landscapeUrl)}`;
+
     return NextResponse.json({
-      portraitUrl: portraitResponse.data[0]?.url,
-      landscapeUrl: landscapeResponse.data[0]?.url,
+      portraitUrl: proxiedPortraitUrl,
+      landscapeUrl: proxiedLandscapeUrl,
     });
   } catch (error: any) {
     console.error('OpenAI API Error:', error);
