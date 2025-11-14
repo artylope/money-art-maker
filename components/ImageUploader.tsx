@@ -1,7 +1,6 @@
 'use client';
 
 import { useRef } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 
 interface ImageUploaderProps {
@@ -55,55 +54,48 @@ export default function ImageUploader({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>{title}</CardTitle>
-        <CardDescription>{description}</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <div
-          onClick={handleClick}
-          className="relative border-2 border-dashed border-gray-300 rounded-lg p-8 text-center cursor-pointer hover:border-primary transition-colors duration-200 min-h-[300px] flex items-center justify-center"
-        >
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/png,image/jpeg,image/jpg,image/webp"
-            onChange={handleFileChange}
-            className="hidden"
-          />
+    <div
+      onClick={handleClick}
+      className="relative flex min-h-[200px] cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-muted-foreground/25 p-6 text-center transition-colors duration-200 hover:border-primary"
+    >
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/jpg,image/webp"
+        onChange={handleFileChange}
+        className="hidden"
+      />
 
-          {image ? (
-            <div className="relative w-full h-[300px]">
-              <img
-                src={image}
-                alt="Uploaded image"
-                className="w-full h-full object-contain rounded-lg"
-              />
-              <Button
-                onClick={handleRemove}
-                variant="destructive"
-                size="icon"
-                className="absolute top-2 right-2 rounded-full shadow-lg z-10"
-              >
-                ✕
-              </Button>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              <div className="text-6xl">📸</div>
-              <div>
-                <p className="text-lg font-semibold text-gray-700">
-                  Click to upload image
-                </p>
-                <p className="text-sm text-muted-foreground mt-2">
-                  PNG, JPG, JPEG, or WebP (max 10MB)
-                </p>
-              </div>
-            </div>
-          )}
+      {image ? (
+        <div className="relative h-[200px] w-full">
+          <img
+            src={image}
+            alt="Uploaded image"
+            className="h-full w-full rounded-lg object-contain"
+          />
+          <Button
+            onClick={handleRemove}
+            variant="destructive"
+            size="icon"
+            className="absolute right-2 top-2 z-10 rounded-full shadow-lg"
+          >
+            ✕
+          </Button>
         </div>
-      </CardContent>
-    </Card>
+      ) : (
+        <div className="space-y-3">
+          <div className="text-5xl">📸</div>
+          <div>
+            <p className="font-medium text-foreground">Click to upload</p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              {description}
+            </p>
+            <p className="mt-1 text-xs text-muted-foreground">
+              PNG, JPG, JPEG, or WebP (max 10MB)
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

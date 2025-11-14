@@ -153,17 +153,7 @@ export default function BanknotePreview({
       sourceY = (img.height - sourceHeight) / 2;
     }
 
-    ctx.drawImage(
-      img,
-      sourceX,
-      sourceY,
-      sourceWidth,
-      sourceHeight,
-      x,
-      y,
-      w,
-      h
-    );
+    ctx.drawImage(img, sourceX, sourceY, sourceWidth, sourceHeight, x, y, w, h);
   };
 
   const drawGuillocheBorder = (
@@ -288,23 +278,16 @@ export default function BanknotePreview({
   };
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="text-center">Your Money Art</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4">
-        <div className="flex justify-center">
-          <canvas
-            ref={canvasRef}
-            className="max-w-full h-auto border-4 border-gray-200 rounded-lg shadow-2xl"
-          />
-        </div>
-        <div className="flex justify-center">
-          <Button onClick={handleDownload} size="lg" className="px-8">
-            Download Money Art
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <div className="w-full space-y-6">
+      <div className="flex justify-center">
+        <canvas
+          ref={canvasRef}
+          className="border-border h-auto max-w-full rounded-lg border-2 shadow-xl"
+        />
+      </div>
+      <div className="flex justify-center">
+        <Button onClick={handleDownload}>Download Money Art</Button>
+      </div>
+    </div>
   );
 }
